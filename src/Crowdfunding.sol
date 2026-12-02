@@ -22,6 +22,24 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
  */
 
 contract Crowdfunding is ReentrancyGuard {
+
+    /*//////////////////////////////////////////////////////////////
+                                 ERRORS
+    //////////////////////////////////////////////////////////////*/
+
+    error InvalidGoal();
+    error InvalidDuration();
+    error CampaignNotFound();
+    error CampaignEnded();
+    error CampaignNotEnded();
+    error ZeroContribution();
+    error GoalNotReached();
+    error GoalReached();
+    error NotCreator();
+    error AlreadyWithdrawn();
+    error NothingToRefund();
+    error TransferFailed();
+
     /*//////////////////////////////////////////////////////////////
                                  TYPES
     //////////////////////////////////////////////////////////////*/
@@ -59,27 +77,11 @@ contract Crowdfunding is ReentrancyGuard {
     event Withdrawn(uint256 indexed id, address indexed creator, uint256 amount);
     event Refunded(uint256 indexed id, address indexed contributor, uint256 amount);
 
-    /*//////////////////////////////////////////////////////////////
-                                 ERRORS
-    //////////////////////////////////////////////////////////////*/
-
-    error InvalidGoal();
-    error InvalidDuration();
-    error CampaignNotFound();
-    error CampaignEnded();
-    error CampaignNotEnded();
-    error ZeroContribution();
-    error GoalNotReached();
-    error GoalReached();
-    error NotCreator();
-    error AlreadyWithdrawn();
-    error NothingToRefund();
-    error TransferFailed();
+    
 
     /*//////////////////////////////////////////////////////////////
                                MODIFIERS
     //////////////////////////////////////////////////////////////*/
-
 
     modifier exists(uint256 id) {
        _exists(id);
@@ -97,9 +99,9 @@ contract Crowdfunding is ReentrancyGuard {
      * @param goal Funding goal in wei.
      * @param duration Campaign length in seconds (1 to 90 days).
      *
-     *
      */
     function createCampaign(string calldata title, uint256 goal, uint256 duration) external returns (uint256 id) {
+        
         if (goal == 0) revert InvalidGoal();
         if (duration < MIN_DURATION || duration > MAX_DURATION) revert InvalidDuration();
 
@@ -165,6 +167,20 @@ contract Crowdfunding is ReentrancyGuard {
         emit Refunded(id, msg.sender, amount);
     }
 
+    
+     /*//////////////////////////////////////////////////////////////
+                           INTERNAL FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    function _exists(uint256 id) internal view{
+         if (id >= campaignCount) revert CampaignNotFound();
+     }
+
+
+     /*//////////////////////////////////////////////////////////////
+                         EXTERNAL VIEW FUNCTION
+    //////////////////////////////////////////////////////////////*/
+
     function getCampaign(uint256 id) external view exists(id) returns (Campaign memory) {
         return _campaigns[id];
     }
@@ -174,12 +190,4 @@ contract Crowdfunding is ReentrancyGuard {
         return c.totalRaised >= c.goal;
     }
 
-    
-     /*//////////////////////////////////////////////////////////////
-                           INTERNAL FUNCTIONS
-    //////////////////////////////////////////////////////////////*/
-
-    function _exists(uint256 id) internal view{
-         if (id >= campaignCount) revert CampaignNotFound();
-     }
 }
