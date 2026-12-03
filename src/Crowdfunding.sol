@@ -22,7 +22,6 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
  */
 
 contract Crowdfunding is ReentrancyGuard {
-
     /*//////////////////////////////////////////////////////////////
                                  ERRORS
     //////////////////////////////////////////////////////////////*/
@@ -77,14 +76,12 @@ contract Crowdfunding is ReentrancyGuard {
     event Withdrawn(uint256 indexed id, address indexed creator, uint256 amount);
     event Refunded(uint256 indexed id, address indexed contributor, uint256 amount);
 
-    
-
     /*//////////////////////////////////////////////////////////////
                                MODIFIERS
     //////////////////////////////////////////////////////////////*/
 
     modifier exists(uint256 id) {
-       _exists(id);
+        _exists(id);
         _;
     }
 
@@ -101,7 +98,6 @@ contract Crowdfunding is ReentrancyGuard {
      *
      */
     function createCampaign(string calldata title, uint256 goal, uint256 duration) external returns (uint256 id) {
-        
         if (goal == 0) revert InvalidGoal();
         if (duration < MIN_DURATION || duration > MAX_DURATION) revert InvalidDuration();
 
@@ -167,17 +163,15 @@ contract Crowdfunding is ReentrancyGuard {
         emit Refunded(id, msg.sender, amount);
     }
 
-    
-     /*//////////////////////////////////////////////////////////////
+    /*//////////////////////////////////////////////////////////////
                            INTERNAL FUNCTIONS
     //////////////////////////////////////////////////////////////*/
 
-    function _exists(uint256 id) internal view{
-         if (id >= campaignCount) revert CampaignNotFound();
-     }
+    function _exists(uint256 id) internal view {
+        if (id >= campaignCount) revert CampaignNotFound();
+    }
 
-
-     /*//////////////////////////////////////////////////////////////
+    /*//////////////////////////////////////////////////////////////
                          EXTERNAL VIEW FUNCTION
     //////////////////////////////////////////////////////////////*/
 
@@ -189,5 +183,4 @@ contract Crowdfunding is ReentrancyGuard {
         Campaign storage c = _campaigns[id];
         return c.totalRaised >= c.goal;
     }
-
 }
