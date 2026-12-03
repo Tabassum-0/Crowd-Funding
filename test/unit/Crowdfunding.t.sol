@@ -3,7 +3,7 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {Crowdfunding} from "../../src/Crowdfunding.sol";
-import {RefundAttacker} from "../../test/mocks/RefundAttacker.sol";
+import {RefundAttacker} from "../../test/mock/RefundAttacker.sol";
 
 contract CrowdfundingTest is Test {
     Crowdfunding cf;
@@ -29,8 +29,9 @@ contract CrowdfundingTest is Test {
         id = cf.createCampaign("My Project", GOAL, DURATION);
     }
 
-    /*---------------------------- create ----------------------------*/
-
+    /*//////////////////////////////////////////////////////////////
+                              CREATE TEST
+    //////////////////////////////////////////////////////////////*/
     function test_CreateCampaign() public {
         vm.expectEmit(true, true, false, true);
         emit CampaignCreated(0, creator, "My Project", GOAL, block.timestamp + DURATION);
@@ -224,7 +225,6 @@ contract CrowdfundingTest is Test {
         cf.contribute{value: 4 ether}(id);
 
         RefundAttacker attacker = new RefundAttacker(cf);
-        vm.deal(address(attacker), 1 ether);
         attacker.contribute{value: 1 ether}(id);
 
         vm.warp(block.timestamp + DURATION);
